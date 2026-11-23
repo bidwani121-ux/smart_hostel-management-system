@@ -23,7 +23,7 @@
         </p>
 
         <div class="hero-buttons">
-            <a href="{% url 'admin:login' %}" class="btn">Admin Login →</a>
+            <a href="{% url 'login' %}" class="btn">Admin Login →</a>
             <a href="#features" class="secondary-btn">Explore Features</a>
         </div>
     </div>
@@ -46,25 +46,25 @@
 
     <div class="feature-grid">
 
-        <a class="feature-card" href="{% url 'admin:hostel_student_changelist' %}">
+        <a class="feature-card" href="/students/">
             <div class="feature-icon">👨‍🎓</div>
             <h3>Student Management</h3>
             <p>Maintain student details and admission records easily.</p>
         </a>
 
-        <a class="feature-card" href="{% url 'admin:hostel_room_changelist' %}">
+        <a class="feature-card" href="/rooms/">
             <div class="feature-icon">🛏️</div>
             <h3>Room Management</h3>
             <p>Manage rooms, bed availability and student allocation.</p>
         </a>
 
-        <a class="feature-card" href="{% url 'admin:hostel_feepayment_changelist' %}">
+        <a class="feature-card" href="/fees/">
             <div class="feature-icon">💳</div>
             <h3>Fee Management</h3>
             <p>Track payments, pending fees and payment history.</p>
         </a>
 
-        <a class="feature-card" href="{% url 'admin:index' %}">
+        <a class="feature-card" href="{% url 'dashboard' %}">
             <div class="feature-icon">📊</div>
             <h3>Smart Dashboard</h3>
             <p>View important hostel statistics in one dashboard.</p>
