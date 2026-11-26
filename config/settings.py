@@ -18,11 +18,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    'hostel',
     'accounts',
     'students',
     'rooms',
     'fees',
+    'hostel',
 ]
 
 MIDDLEWARE = [

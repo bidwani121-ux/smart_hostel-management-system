@@ -1,5 +1,5 @@
-
 from django.contrib import admin
+
 from .models import (
     Student,
     Room,
@@ -7,7 +7,9 @@ from .models import (
     Attendance,
     Complaint,
     FeePayment,
-    FeeReminder
+    FeeReminder,
+    StudentMovement,
+    GuardianAlertLog,
 )
 
 
@@ -40,3 +42,5 @@ admin.site.register(Attendance)
 admin.site.register(Complaint)
 admin.site.register(FeePayment)
 admin.site.register(FeeReminder)
+admin.site.register(StudentMovement)
+admin.site.register(GuardianAlertLog)
