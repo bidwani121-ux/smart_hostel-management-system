@@ -1,121 +1,114 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Rooms | HavenHostel{% endblock %}
+{% block title %}Rooms | HostelEase{% endblock %}
 {% block page_heading %}Rooms{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/rooms.css' %}">
+{% endblock %}
 
 {% block content %}
-  <section class="page-intro">
-    <div>
-      <p class="page-kicker">HOSTEL OVERVIEW</p>
-      <h2>Room directory</h2>
-      <p class="muted-copy">Manage room availability and student allocations.</p>
-    </div>
-    <button class="btn btn-primary-soft" type="button">＋ Add room</button>
-  </section>
+    {% include "rooms/_messages.html" %}
 
-  <section class="room-summary" aria-label="Room summary">
-    <div class="summary-item">
-      <span class="summary-dot dot-blue"></span>
-      <span>All rooms</span>
-      <strong>{{ total_rooms|default:"24" }}</strong>
-    </div>
-    <div class="summary-item">
-      <span class="summary-dot dot-green"></span>
-      <span>Available</span>
-      <strong>{{ available_rooms|default:"6" }}</strong>
-    </div>
-    <div class="summary-item">
-      <span class="summary-dot dot-red"></span>
-      <span>Occupied</span>
-      <strong>{{ occupied_rooms|default:"18" }}</strong>
-    </div>
-  </section>
-
-  <div class="section-heading">
-    <div>
-      <h3>All rooms</h3>
-      <p class="muted-copy">Hover or tap a card to view its details.</p>
-    </div>
-    <span class="view-label">Room cards <span aria-hidden="true">▦</span></span>
-  </div>
-
-  <section class="room-grid" aria-label="Rooms">
-    {% for room in rooms %}
-      <article class="flip-card" data-flip-card tabindex="0"
-               aria-label="Room {{ room.room_number }}. Activate to view details."
-               aria-expanded="false">
-        <div class="flip-card-inner">
-          <div class="flip-card-face flip-card-front">
-            <div class="card-topline">
-              <span class="room-type">{{ room.room_type|default:"Standard room" }}</span>
-              <span class="status-pill {% if room.is_available %}status-available{% else %}status-occupied{% endif %}">
-                {{ room.status|default:"Available" }}
-              </span>
-            </div>
-            <div class="room-number-block">
-              <span class="room-label">ROOM</span>
-              <h4>{{ room.room_number }}</h4>
-              <p>{{ room.building|default:"Main building" }}</p>
-            </div>
-            <div class="room-capacity">
-              <span>Occupancy</span>
-              <strong>{{ room.occupied_beds|default:"0" }}<span> / {{ room.capacity|default:"4" }} beds</span></strong>
-            </div>
-            <span class="flip-hint"><span aria-hidden="true">↻</span> Tap to flip</span>
-          </div>
-
-          <div class="flip-card-face flip-card-back">
-            <div>
-              <span class="room-label">ROOM DETAILS</span>
-              <h4>Room {{ room.room_number }}</h4>
-            </div>
-            <dl class="room-details">
-              <div><dt>Assigned student</dt><dd>{{ room.student.name|default:"No student allocated" }}</dd></div>
-              <div><dt>Bed capacity</dt><dd>{{ room.capacity|default:"4" }} beds</dd></div>
-              <div><dt>Room type</dt><dd>{{ room.room_type|default:"Standard" }}</dd></div>
-            </dl>
-            <button class="btn btn-light-action" type="button" data-room-id="{{ room.id }}">
-              Allocate student <span aria-hidden="true">→</span>
-            </button>
-          </div>
+    <section class="page-intro room-page-intro">
+        <div>
+            <p class="page-kicker">HOSTEL OVERVIEW</p>
+            <h2>Room directory</h2>
+            <p class="muted-copy">Room availability and occupancy from current allocation records.</p>
         </div>
-      </article>
-    {% empty %}
-      <article class="flip-card" data-flip-card tabindex="0"
-               aria-label="Room A-101. Activate to view details." aria-expanded="false">
-        <div class="flip-card-inner">
-          <div class="flip-card-face flip-card-front">
-            <div class="card-topline">
-              <span class="room-type">Standard room</span>
-              <span class="status-pill status-available">Available</span>
+        <a class="btn-primary-soft" href="{% url 'add_room' %}">Add room</a>
+    </section>
+
+    <section class="room-summary room-summary--cards" aria-label="Room summary">
+        <article class="room-summary-card">
+            <span class="room-summary-card__icon" aria-hidden="true">⌂</span>
+            <div class="room-summary-card__content">
+                <span>Total rooms</span>
+                <strong>{{ total_rooms }}</strong>
             </div>
-            <div class="room-number-block">
-              <span class="room-label">ROOM</span>
-              <h4>A-101</h4>
-              <p>Main building · First floor</p>
+        </article>
+        <article class="room-summary-card">
+            <span class="room-summary-card__icon" aria-hidden="true">▦</span>
+            <div class="room-summary-card__content">
+                <span>Total beds</span>
+                <strong>{{ total_beds }}</strong>
             </div>
-            <div class="room-capacity">
-              <span>Occupancy</span>
-              <strong>2<span> / 4 beds</span></strong>
+        </article>
+        <article class="room-summary-card room-summary-card--occupied">
+            <span class="room-summary-card__icon" aria-hidden="true">●</span>
+            <div class="room-summary-card__content">
+                <span>Occupied beds</span>
+                <strong>{{ total_occupied_beds }}</strong>
             </div>
-            <span class="flip-hint"><span aria-hidden="true">↻</span> Tap to flip</span>
-          </div>
-          <div class="flip-card-face flip-card-back">
+        </article>
+        <article class="room-summary-card room-summary-card--available">
+            <span class="room-summary-card__icon" aria-hidden="true">✓</span>
+            <div class="room-summary-card__content">
+                <span>Available beds</span>
+                <strong>{{ total_available_beds }}</strong>
+            </div>
+        </article>
+    </section>
+
+    <section aria-label="Room list">
+        <div class="room-section-heading">
             <div>
-              <span class="room-label">ROOM DETAILS</span>
-              <h4>Room A-101</h4>
+                <h3>All rooms</h3>
+                <p>Active allocations count as occupied beds.</p>
             </div>
-            <dl class="room-details">
-              <div><dt>Assigned student</dt><dd>Alex Morgan</dd></div>
-              <div><dt>Bed capacity</dt><dd>4 beds</dd></div>
-              <div><dt>Room type</dt><dd>Standard</dd></div>
-            </dl>
-            <button class="btn btn-light-action" type="button" data-room-id="demo-a101">
-              Allocate student <span aria-hidden="true">→</span>
-            </button>
-          </div>
+            <span class="room-count-label">{{ total_rooms }} room{{ total_rooms|pluralize }}</span>
         </div>
-      </article>
-    {% endfor %}
-  </section>
+
+        {% if rooms %}
+            <div class="room-table-shell" role="region" aria-label="Room records table" tabindex="0">
+                <table class="room-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Room number</th>
+                            <th scope="col">Room type</th>
+                            <th scope="col">Total beds</th>
+                            <th scope="col">Occupied</th>
+                            <th scope="col">Available</th>
+                            <th scope="col">Occupancy</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                            <tr>
+                                <td class="room-table__number">{{ room.room_number }}</td>
+                                <td>{{ room.room_type }}</td>
+                                <td>{{ room.total_beds }}</td>
+                                <td>{{ room.occupied_beds }}</td>
+                                <td>{{ room.available_beds }}</td>
+                                <td>
+                                    <span class="room-status {% if room.occupancy_status == 'Available' %}room-status--available{% elif room.occupancy_status == 'Occupied' %}room-status--occupied{% elif room.occupancy_status == 'Full' %}room-status--full{% elif room.occupancy_status == 'Over capacity' %}room-status--over-capacity{% else %}room-status--no-capacity{% endif %}">
+                                        {{ room.occupancy_status }} · {{ room.occupancy_percentage }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="room-table-actions" aria-label="Actions for room {{ room.room_number }}">
+                                        <a class="room-action-button" href="{% url 'room_detail' room.pk %}">View</a>
+                                        <a class="room-action-button" href="{% url 'edit_room' room.pk %}">Edit</a>
+                                        <a class="room-action-button room-action-button--danger" href="{% url 'delete_room' room.pk %}">Delete</a>
+                                        {% if room.available_beds > 0 %}
+                                            <a class="room-action-button room-action-button--primary" href="{% url 'allocate_student' %}?room={{ room.pk }}">Allocate</a>
+                                        {% else %}
+                                            <button class="room-action-button" type="button" disabled>No beds</button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="room-empty-state" aria-live="polite">
+                <h3>No rooms yet</h3>
+                <p>Rooms added to the hostel database will appear here.</p>
+                <a class="btn-primary-soft" href="{% url 'add_room' %}">Add the first room</a>
+            </div>
+        {% endif %}
+    </section>
 {% endblock %}

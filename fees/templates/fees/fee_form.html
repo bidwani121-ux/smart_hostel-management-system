@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Fee Payment{% else %}Add Fee Payment{% endif %} | HostelEase{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Fee Payment{% else %}Add Fee Payment{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+    .fee-form-card {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: clamp(20px, 4vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .fee-form-heading {
+        margin-bottom: 24px;
+    }
+
+    .fee-form-heading h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 22px;
+        font-weight: 740;
+        letter-spacing: -0.5px;
+    }
+
+    .fee-form-heading p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .fee-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .fee-form-field {
+        display: grid;
+        min-width: 0;
+        align-content: start;
+        gap: 7px;
+    }
+
+    .fee-form-field label {
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .fee-form-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface-soft);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+    }
+
+    .fee-form-control:focus {
+        border-color: var(--blue);
+        outline: 3px solid var(--blue-pale);
+    }
+
+    .fee-form-required {
+        color: var(--red);
+    }
+
+    .fee-form-errors {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--red);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .fee-form-non-field-errors,
+    .fee-form-audit-warning {
+        margin: 0 0 18px;
+        padding: 12px 15px;
+        border: 1px solid var(--red-pale);
+        border-radius: 10px;
+        background: var(--red-pale);
+        color: var(--red);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .fee-form-audit-warning {
+        border-color: var(--yellow-pale);
+        background: var(--yellow-pale);
+        color: var(--yellow);
+    }
+
+    .fee-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .fee-form-actions .btn-primary-soft {
+        min-height: 40px;
+        border: 0;
+        cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+        .fee-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="page-intro">
+    <div>
+        <p class="page-kicker">FINANCE</p>
+        <h2>{% if is_edit %}Edit fee payment{% else %}New fee payment{% endif %}</h2>
+        <p class="muted-copy">
+            {% if is_edit %}
+                Update the existing payment record.
+            {% else %}
+                Record a payment using the existing student and payment details.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="fee-form-card" aria-label="{% if is_edit %}Edit{% else %}Add{% endif %} fee payment form">
+    {% if is_edit %}
+        <div class="fee-form-audit-warning" role="note">
+            Editing updates the current payment record. Previous field values are not stored in an edit history.
+        </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+        <div class="fee-form-non-field-errors" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div class="fee-form-heading">
+        <h2>Payment information</h2>
+        <p>Fields marked <span class="fee-form-required">*</span> are required.</p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="fee-form-grid">
+            {% for field in form %}
+                <div class="fee-form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="fee-form-required" aria-hidden="true">*</span>
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="fee-form-errors" role="alert">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="fee-form-actions">
+            <button class="btn-primary-soft" type="submit">
+                {% if is_edit %}Update payment{% else %}Save payment{% endif %}
+            </button>
+            {% if is_edit %}
+                <a class="secondary-btn"
+                   href="{% url 'fees:fee_detail' fee_payment.pk %}">
+                    Cancel
+                </a>
+            {% else %}
+                <a class="secondary-btn" href="{% url 'fees:fee_list' %}">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Student Management | HostelEase{% endblock %}
+{% block page_heading %}Student Management{% endblock %}
+
+{% block content %}
+<style>
+    .student-search-panel {
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 22px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .student-search-form {
+        display: grid;
+        flex: 1;
+        gap: 8px;
+        min-width: min(100%, 300px);
+    }
+
+    .student-search-label {
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .student-search-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .student-search-input {
+        min-width: min(100%, 240px);
+        flex: 1;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface-soft);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+    }
+
+    .student-search-input:focus {
+        border-color: var(--blue);
+        outline: 3px solid var(--blue-pale);
+    }
+
+    .student-search-button {
+        min-height: 38px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--blue);
+        color: #fff;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .student-search-button:hover {
+        background: var(--blue-dark);
+    }
+
+    .student-clear-link {
+        padding: 8px;
+        color: var(--blue-dark);
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .student-clear-link:hover {
+        text-decoration: underline;
+    }
+
+    .student-add-button {
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .student-messages {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .student-message {
+        padding: 12px 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--green-pale);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .student-message--error {
+        border-color: var(--red-pale);
+        background: var(--red-pale);
+        color: var(--red);
+    }
+
+    .student-table-shell {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .student-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .student-table th,
+    .student-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11px;
+    }
+
+    .student-table th {
+        background: var(--blue-pale);
+        color: var(--blue-dark);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.35px;
+        white-space: nowrap;
+    }
+
+    .student-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .student-table tbody tr:hover {
+        background: var(--surface-soft);
+    }
+
+    .student-id {
+        color: var(--blue-dark);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .student-empty-state {
+        padding: 34px 18px !important;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 680px) {
+        .student-search-panel {
+            align-items: stretch;
+        }
+
+        .student-search-controls {
+            align-items: stretch;
+        }
+
+        .student-search-input {
+            flex-basis: 100%;
+        }
+
+        .student-add-button {
+            width: 100%;
+        }
+    }
+</style>
+
+{% if messages %}
+    <div class="student-messages" aria-live="polite">
+        {% for message in messages %}
+            <p class="student-message{% if 'error' in message.tags %} student-message--error{% endif %}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<section class="page-intro">
+    <div>
+        <p class="page-kicker">STUDENT RECORDS</p>
+        <h2>Student Management</h2>
+        <p class="muted-copy">Manage student records and information.</p>
+    </div>
+    <a class="btn-primary-soft student-add-button" href="{% url 'students:student_create' %}">
+        Add Student
+    </a>
+</section>
+
+<section class="room-summary student-search-panel" aria-label="Search student records">
+    <form class="student-search-form" method="get" role="search">
+        <label class="student-search-label" for="student-search">Search students</label>
+        <div class="student-search-controls">
+            <input
+                class="student-search-input"
+                id="student-search"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search by name, ID, or phone"
+                aria-label="Search by student name, ID, or phone number"
+            >
+            <button class="student-search-button" type="submit">Search</button>
+            <a class="student-clear-link" href="?">Clear</a>
+        </div>
+    </form>
+</section>
+
+<section aria-label="Student list">
+    <div class="student-table-shell">
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th scope="col">Student ID</th>
+                    <th scope="col">Student Name</th>
+                    <th scope="col">Gender</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Admission Date</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td class="student-id">{{ student.student_id }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.gender }}</td>
+                        <td>{{ student.phone }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.admission_date|date:"M j, Y" }}</td>
+                        <td>
+                            <a class="secondary-btn"
+                               href="{% url 'students:student_detail' student.pk %}">
+                                View
+                            </a>
+                            <a class="secondary-btn"
+                               href="{% url 'students:student_edit' student.pk %}">
+                                Edit
+                            </a>
+                            <a class="secondary-btn"
+                               href="{% url 'students:student_delete' student.pk %}">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="student-empty-state" colspan="7">
+                            {% if query %}
+                                No students match your search.
+                            {% else %}
+                                No student records are available yet.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Student | HostelEase{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit{% else %}Add{% endif %} Student{% endblock %}
+
+{% block content %}
+<style>
+    .student-form-card {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: clamp(20px, 4vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .student-form-heading {
+        margin-bottom: 24px;
+    }
+
+    .student-form-heading h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 740;
+        letter-spacing: -0.5px;
+    }
+
+    .student-form-heading p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .student-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .student-form-field {
+        display: grid;
+        align-content: start;
+        gap: 7px;
+    }
+
+    .student-form-field label {
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .student-form-control {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface-soft);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+    }
+
+    .student-form-control:focus {
+        border-color: var(--blue);
+        outline: 3px solid var(--blue-pale);
+    }
+
+    .student-form-errors {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--red);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .student-form-non-field-errors {
+        margin: 0 0 18px;
+        padding: 12px 15px;
+        border: 1px solid var(--red-pale);
+        border-radius: 10px;
+        background: var(--red-pale);
+        color: var(--red);
+        font-size: 12px;
+    }
+
+    .student-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .student-form-actions .btn-primary-soft {
+        min-height: 40px;
+        border: 0;
+        cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+        .student-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="page-intro">
+    <div>
+        <p class="page-kicker">STUDENT RECORDS</p>
+        <h2>{% if is_edit %}Edit student{% else %}New student{% endif %}</h2>
+        <p class="muted-copy">
+            {% if is_edit %}
+                Update the student’s details below.
+            {% else %}
+                Enter the student’s details below.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="student-form-card"
+         aria-label="{% if is_edit %}Edit student form{% else %}Add student form{% endif %}">
+    {% if form.non_field_errors %}
+        <div class="student-form-non-field-errors" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div class="student-form-heading">
+        <h2>Student information</h2>
+        <p>Fields marked as required must be completed.</p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="student-form-grid">
+            {% for field in form %}
+                <div class="student-form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span aria-hidden="true">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="student-form-errors" role="alert">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="student-form-actions">
+            <button class="btn-primary-soft" type="submit">
+                {% if is_edit %}Update Student{% else %}Save Student{% endif %}
+            </button>
+            <a class="secondary-btn" href="{% url 'students:student_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Room {{ room.room_number }} | HostelEase{% endblock %}
+{% block page_heading %}Delete Room{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/rooms.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% include "rooms/_messages.html" %}
+
+    <section class="page-intro room-page-intro">
+        <div>
+            <p class="page-kicker">ROOM MANAGEMENT</p>
+            <h2>Confirm room deletion</h2>
+            <p class="muted-copy">Review the room before continuing.</p>
+        </div>
+    </section>
+
+    <section class="room-delete-card" aria-label="Room deletion confirmation">
+        <h2>Delete room {{ room.room_number }}?</h2>
+        <p>This action permanently removes the room record and cannot be undone.</p>
+
+        <dl class="room-delete-details">
+            <div>
+                <dt>Room number</dt>
+                <dd>{{ room.room_number }}</dd>
+            </div>
+            <div>
+                <dt>Room type</dt>
+                <dd>{{ room.room_type }}</dd>
+            </div>
+            <div>
+                <dt>Total beds</dt>
+                <dd>{{ room.total_beds }}</dd>
+            </div>
+        </dl>
+
+        {% if has_allocations %}
+            <div class="room-delete-blocked" role="alert">
+                This room cannot be deleted because allocation history exists. All room
+                and allocation records will be preserved.
+            </div>
+        {% else %}
+            <div class="room-delete-warning" role="alert">
+                <strong>Warning:</strong> Deletion is permanent.
+            </div>
+        {% endif %}
+
+        <div class="room-delete-actions">
+            {% if not has_allocations %}
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="room-delete-submit" type="submit">Delete room permanently</button>
+                </form>
+            {% endif %}
+            <a class="secondary-btn" href="{% url 'room_detail' room.pk %}">Cancel</a>
+        </div>
+    </section>
+{% endblock %}

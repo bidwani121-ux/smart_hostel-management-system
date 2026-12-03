@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Room {{ room.room_number }} | HostelEase{% endblock %}
+{% block page_heading %}Edit Room{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/rooms.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% include "rooms/_messages.html" %}
+
+    <section class="page-intro room-page-intro">
+        <div>
+            <p class="page-kicker">ROOM MANAGEMENT</p>
+            <h2>Edit room {{ room.room_number }}</h2>
+            <p class="muted-copy">Update the room details below.</p>
+        </div>
+    </section>
+
+    <section class="room-form-card" aria-label="Edit room form">
+        {% if form.non_field_errors %}
+            <div class="room-form-non-field-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="room-form-heading">
+            <h2>Room information</h2>
+            <p>Fields marked <span class="field-required">*</span> are required. Existing allocations will be preserved.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="room-form-grid">
+                {% for field in form %}
+                    <div class="room-form-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="field-required" aria-hidden="true">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <ul class="room-form-errors" role="alert">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="room-form-actions">
+                <button class="btn-primary-soft" type="submit">Save changes</button>
+                <a class="secondary-btn" href="{% url 'room_detail' room.pk %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

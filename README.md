@@ -1,21 +1,21 @@
 # HostelEase – Smart Hostel Management System
 
-HostelEase is a college project that brings core hostel records and staff workflows together in a Django application. It uses Django's built-in administration site for managing records, with a custom home page, login page, dashboard shell, and a staff-only student movement scanner.
+HostelEase is a B.Tech minor project for managing hostel student, room, allocation, and fee records through a Django application. It includes staff login, a live summary dashboard, and a student movement scanner.
 
-> **Implementation note:** This README describes the current code, not a feature plan. Some areas are represented by Django models and admin records rather than complete custom management screens. Dashboard statistics, automated guardian messaging, and camera-based QR decoding are not currently implemented.
+The application uses Django's built-in administration site alongside custom management pages. Guardian alerts are recorded for review; the project does not send messages automatically.
 
 ## Project Overview
 
-The project provides a starting point for maintaining student, room, allocation, fee, and hostel movement records. Authenticated staff can access the Django admin interface. The hostel gate workflow accepts a student's ID on the QR scan page and alternates between recording a check-out and check-in.
+The project provides authenticated staff pages for maintaining student, room, allocation, and fee records, plus Django admin. At the hostel gate, staff can enter a student ID or scan a student QR code to alternate between check-out and check-in.
 
 ## Problem Statement
 
-Hostel administration involves related records such as student details, room assignments, fee payments, and student movements. Keeping these records in separate manual processes makes them harder to find and maintain. HostelEase centralizes the implemented records in a Django application backed by SQLite.
+Hostel administration involves related records such as student details, room assignments, fee payments, and student movements. Keeping these records in separate manual processes makes them harder to find and maintain. HostelEase centralizes these records in Django. Local development uses SQLite; a PostgreSQL database can be selected with `DATABASE_URL` for deployment.
 
 ## Project Objectives
 
 - Provide staff authentication and a central administration interface.
-- Store student, room, allocation, fee, attendance, complaint, and movement records.
+- Manage student, room, allocation, fee, and movement records.
 - Support a staff-only student check-in/check-out workflow.
 - Record daily guardian-alert cases for students without a recorded check-out.
 - Provide a simple branded home page and dashboard navigation.
@@ -33,32 +33,27 @@ Create a superuser during setup to access the admin site. There is no separate p
 
 ### Student Management
 
-- The `Student` model stores a student ID, name, gender, phone, email, guardian contact, and admission date.
-- Student records are managed through Django admin.
-- The `/students/` link redirects to the admin student list.
+- The student list supports search by name, student ID, or phone.
+- Staff can add, view, edit, and delete student records. Student details include a generated QR code for the student ID.
 
 ### Room Management and Allocation
 
 - The `Room` model stores a room number, type, and total bed count.
 - `RoomAllocation` records connect students to rooms, beds, allocation dates, and active/vacated status.
-- The room admin list displays occupied and available bed counts based on active allocations.
-- `/rooms/` redirects to the admin room list.
-
-The repository includes a room-directory template, but it is not currently connected to a data-backed room view.
+- The room page displays rooms with occupied and available bed counts. Staff can add, edit, and view rooms.
+- Staff can allocate a student to an available bed, view current and past allocations, and vacate an active allocation. Rooms with allocation history cannot be deleted.
 
 ### Fee Management
 
 - `FeePayment` stores payment amounts, due and payment dates, payment methods, transaction IDs, and status.
 - `FeeReminder` stores reminder records associated with students and fee payments.
-- Both record types are managed through Django admin.
-- `/fees/` redirects to the admin fee-payment list.
+- The fee page supports searching and filtering payments by status. Staff can add, view, edit, and delete fee records.
 
 No payment gateway or automatic fee-reminder delivery is configured.
 
 ### Dashboard and Statistics
 
-- `/dashboard/` provides a login-protected landing page with navigation to the admin and management areas.
-- The page does not currently calculate or display live hostel statistics.
+- `/dashboard/` shows live totals for students, rooms, bed occupancy, fees, and student movements using the current database records.
 
 ### Student Movement Tracking
 
@@ -68,11 +63,9 @@ No payment gateway or automatic fee-reminder delivery is configured.
 
 ### QR Scanning
 
-- `/hostel/scan/` displays a page where staff can enter or scan a student ID.
-- The page submits the ID to `/hostel/scan-qr/`; the endpoint returns a JSON result and records the movement.
-- `test_qr.py` is a small standalone script that generates a QR image for the sample ID `STU001`.
-
-The page does not access a camera or decode QR images itself; it submits the student ID as text.
+- `/hostel/scan/` lets staff enter an ID manually or use the camera to decode a student QR code.
+- The page submits the ID to `/hostel/scan-qr/`; the endpoint records the movement and returns a JSON result. Camera use requires HTTPS or localhost and the QR decoder library to load. Manual entry remains available.
+- `test_qr.py` generates a sample QR image for `STU001`.
 
 ### Guardian Alerts
 
@@ -86,7 +79,7 @@ The command only logs pending alerts in the database and console. It does **not*
 
 - **Language:** Python
 - **Backend:** Django 6.1.3
-- **Database:** SQLite
+- **Database:** SQLite locally; PostgreSQL when configured with `DATABASE_URL`
 - **Frontend:** HTML, CSS, JavaScript, and Django templates
 - **QR image generation:** `qrcode[pil]`
 
@@ -95,11 +88,10 @@ Dependencies are listed in [`requirements.txt`](requirements.txt).
 ## Project Architecture
 
 - `config/` contains Django settings and the root URL configuration.
-- `accounts/`, `students/`, `rooms/`, and `fees/` are registered Django apps. The latter three currently have placeholder models and views; the active hostel domain models are in `hostel/`.
-- `hostel/` contains the domain models, admin registrations, movement-scanning views, migrations, tests, and guardian-alert management command.
-- `templates/` contains the shared layout and the home, login, dashboard, and room templates.
-- `static/` contains the shared stylesheet and JavaScript for the interface.
-- SQLite stores local application data in `db.sqlite3`.
+- `accounts/` contains authentication and dashboard views. `students/`, `rooms/`, and `fees/` contain their forms, views, URLs, and templates.
+- `hostel/` contains shared domain models, admin registrations, movement-scanning views, migrations, and the guardian-alert management command.
+- `templates/` contains shared and room pages; app-specific student and fee pages are under their apps' `templates/` directories.
+- `static/` contains stylesheets and JavaScript. Local SQLite data is stored in `db.sqlite3`.
 
 ## Folder Structure
 
@@ -169,8 +161,6 @@ smart_hostel-management-system/
 └── test_qr.py
 ```
 
-There are no `forms.py` modules in the current repository.
-
 ## Installation Prerequisites
 
 - Windows 10 or later.
@@ -180,11 +170,7 @@ There are no `forms.py` modules in the current repository.
 
 ## Installation and Setup (Windows)
 
-Open PowerShell and change to the project folder:
-
-```powershell
-cd "C:\internship project\smart_hostel-management-system"
-```
+Open PowerShell in the cloned project folder. Run the setup commands from that folder.
 
 ### Create and Activate a Virtual Environment
 
@@ -206,6 +192,18 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+
+### Configure Local Environment
+
+The application requires a private Django signing key from the environment. Generate a fresh key for your local environment and configure development-only settings in PowerShell:
+
+```powershell
+$env:DJANGO_SECRET_KEY = (& python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
+$env:DJANGO_DEBUG = "true"
+$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,[::1]"
+```
+
+These values apply only to the current PowerShell session. Set a different private key, `DJANGO_DEBUG=false`, and deployment-specific `DJANGO_ALLOWED_HOSTS` in any deployed environment. Do not commit environment files or secrets. Django does not load `.env` files automatically.
 
 ### Apply Database Migrations
 
@@ -238,17 +236,15 @@ Open <http://127.0.0.1:8000/> in a browser. Stop the server with `Ctrl+C`.
 | `/logout/` | Sign out | Authenticated session; submitted by POST |
 | `/dashboard/` | Dashboard landing page | Authenticated |
 | `/admin/` | Django administration | Staff user |
-| `/students/` | Redirects to student records in Django admin | Staff access required for admin records |
-| `/rooms/` | Redirects to room records in Django admin | Staff access required for admin records |
-| `/fees/` | Redirects to fee-payment records in Django admin | Staff access required for admin records |
+| `/students/` | Student list and management | Authenticated user |
+| `/rooms/` | Room and allocation management | Staff user |
+| `/fees/` | Fee payment management | Authenticated user |
 | `/hostel/scan/` | Student movement scan page | Staff user |
 | `/hostel/scan-qr/` | POST endpoint accepting `student_id` and returning JSON | Staff user |
 
 ## Configuration and Environment Variables
 
-The project currently does not load a `.env` file or read custom environment variables. SQLite is configured in `config/settings.py`, and the default database file is `db.sqlite3`.
-
-The current settings are intended for local development (`DEBUG = True`, local allowed hosts, and a development secret key). Before deploying anywhere beyond a local development machine, configure a private secret key, disable debug mode, set appropriate allowed hosts, and review Django's deployment security checklist.
+The project reads `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` from the process environment. `DJANGO_SECRET_KEY` is required; debug mode defaults to disabled. SQLite is used when `DATABASE_URL` is unset, and PostgreSQL is selected when it is set. Static files are served with WhiteNoise in production. Set the secret key and deployment host configuration in the deployment environment; Django does not load `.env` files automatically.
 
 ## Testing and Useful Commands
 
@@ -264,7 +260,7 @@ Run the automated tests:
 python manage.py test
 ```
 
-The current tests cover the login/dashboard/logout flow, QR movement transitions, and duplicate prevention for guardian-alert logs.
+The test suite covers authentication, dashboard summaries, student, room and fee workflows, and QR movement transitions.
 
 Check whether model changes require new migrations:
 

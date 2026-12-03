@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Fee Payment | HostelEase{% endblock %}
+{% block page_heading %}Delete Fee Payment{% endblock %}
+
+{% block content %}
+<style>
+    .fee-delete-card {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: clamp(20px, 4vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .fee-delete-warning {
+        margin-bottom: 22px;
+        padding: 15px 17px;
+        border: 1px solid var(--red-pale);
+        border-radius: 11px;
+        background: var(--red-pale);
+        color: var(--red);
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.6;
+    }
+
+    .fee-delete-heading {
+        margin-bottom: 20px;
+    }
+
+    .fee-delete-heading h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 21px;
+    }
+
+    .fee-delete-heading p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .fee-delete-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0;
+    }
+
+    .fee-delete-field {
+        min-width: 0;
+        padding: 13px 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-soft);
+    }
+
+    .fee-delete-field dt {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .fee-delete-field dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .fee-delete-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .fee-confirm-delete {
+        min-height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--red);
+        border-radius: 9px;
+        background: var(--red);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .fee-confirm-delete:hover {
+        filter: brightness(0.93);
+    }
+
+    @media (max-width: 600px) {
+        .fee-delete-details {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="page-intro">
+    <div>
+        <p class="page-kicker">FINANCE</p>
+        <h2>Confirm payment deletion</h2>
+        <p class="muted-copy">Review this payment record before confirming.</p>
+    </div>
+</section>
+
+<section class="fee-delete-card" aria-label="Confirm fee payment deletion">
+    <div class="fee-delete-warning" role="alert">
+        Deletion is permanent. If a reminder references this payment, deletion will be blocked and the reminder will be preserved.
+    </div>
+
+    <div class="fee-delete-heading">
+        <h2>{{ fee_payment.student.name }}</h2>
+        <p>Student ID: {{ fee_payment.student.student_id }}</p>
+    </div>
+
+    <dl class="fee-delete-details">
+        <div class="fee-delete-field">
+            <dt>Student</dt>
+            <dd>{{ fee_payment.student.name }}</dd>
+        </div>
+        <div class="fee-delete-field">
+            <dt>Amount</dt>
+            <dd>{{ fee_payment.amount|floatformat:2 }}</dd>
+        </div>
+        <div class="fee-delete-field">
+            <dt>Due date</dt>
+            <dd>{{ fee_payment.due_date|date:"M j, Y" }}</dd>
+        </div>
+        <div class="fee-delete-field">
+            <dt>Transaction ID / reference</dt>
+            <dd>{{ fee_payment.transaction_id|default:"Not provided" }}</dd>
+        </div>
+    </dl>
+
+    <form method="post" class="fee-delete-actions">
+        {% csrf_token %}
+        <button class="fee-confirm-delete" type="submit">Confirm Delete</button>
+        <a class="secondary-btn"
+           href="{% url 'fees:fee_detail' fee_payment.pk %}">
+            Cancel
+        </a>
+    </form>
+</section>
+{% endblock %}

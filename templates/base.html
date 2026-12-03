@@ -10,6 +10,7 @@
     <title>{% block title %}Smart Hostel{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
@@ -23,20 +24,34 @@
             <p class="sidebar-label">Workspace</p>
 
             <nav class="side-nav">
-                <a class="nav-link" href="{% url 'dashboard' %}">
+                <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}"
+                   href="{% url 'dashboard' %}"
+                   {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">⌂</span>Dashboard
                 </a>
 
-                <a class="nav-link" href="/students/">
+                <a class="nav-link{% if request.resolver_match.namespace == 'students' %} active{% endif %}"
+                   href="{% url 'students:student_list' %}"
+                   {% if request.resolver_match.namespace == 'students' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">♙</span>Students
                 </a>
 
-                <a class="nav-link" href="/rooms/">
+                <a class="nav-link{% if request.resolver_match.url_name == 'room_list' or request.resolver_match.url_name == 'room_detail' or request.resolver_match.url_name == 'add_room' or request.resolver_match.url_name == 'edit_room' or request.resolver_match.url_name == 'delete_room' or request.resolver_match.url_name == 'allocate_student' or request.resolver_match.url_name == 'vacate_student' %} active{% endif %}"
+                   href="{% url 'room_list' %}"
+                   {% if request.resolver_match.url_name == 'room_list' or request.resolver_match.url_name == 'room_detail' or request.resolver_match.url_name == 'add_room' or request.resolver_match.url_name == 'edit_room' or request.resolver_match.url_name == 'delete_room' or request.resolver_match.url_name == 'allocate_student' or request.resolver_match.url_name == 'vacate_student' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">▦</span>Rooms
                 </a>
 
-                <a class="nav-link" href="/fees/">
+                <a class="nav-link{% if request.resolver_match.namespace == 'fees' %} active{% endif %}"
+                   href="{% url 'fees:fee_list' %}"
+                   {% if request.resolver_match.namespace == 'fees' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">◇</span>Fees
+                </a>
+
+                <a class="nav-link{% if request.resolver_match.url_name == 'scan_page' or request.resolver_match.url_name == 'scan_student_qr' %} active{% endif %}"
+                   href="{% url 'scan_page' %}"
+                   {% if request.resolver_match.url_name == 'scan_page' or request.resolver_match.url_name == 'scan_student_qr' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon" aria-hidden="true">⌖</span>Movement Scan
                 </a>
             </nav>
 
@@ -105,5 +120,6 @@
     </div>
 
     <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
