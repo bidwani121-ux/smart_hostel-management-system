@@ -1,7 +1,9 @@
 from datetime import datetime, time, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command, CommandError
 from django.test import TestCase
 from django.utils import timezone
 
@@ -12,6 +14,75 @@ from hostel.models import (
     Student,
     StudentMovement,
 )
+
+
+class ProductionAdminBootstrapTests(TestCase):
+    command_environment = {
+        "DJANGO_SUPERUSER_USERNAME": "production-admin",
+        "DJANGO_SUPERUSER_EMAIL": "admin@example.com",
+        "DJANGO_SUPERUSER_PASSWORD": "a-unique-test-password",
+    }
+
+    def run_command(self, environment=None):
+        values = self.command_environment if environment is None else environment
+        with patch.dict("os.environ", values, clear=True):
+            call_command("bootstrap_production_admin")
+
+    def test_creates_superuser_using_supplied_credentials(self):
+        self.run_command()
+
+        user = get_user_model().objects.get(username="production-admin")
+        self.assertEqual(user.email, "admin@example.com")
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.check_password("a-unique-test-password"))
+
+    def test_existing_superuser_is_left_unchanged(self):
+        user = get_user_model().objects.create_superuser(
+            username="production-admin",
+            email="original@example.com",
+            password="original-password",
+        )
+
+        self.run_command()
+
+        user.refresh_from_db()
+        self.assertEqual(user.email, "original@example.com")
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password("original-password"))
+
+    def test_existing_normal_user_is_not_promoted(self):
+        user = get_user_model().objects.create_user(
+            username="production-admin",
+            email="original@example.com",
+            password="original-password",
+        )
+
+        with self.assertRaisesMessage(CommandError, "is not a superuser"):
+            self.run_command()
+
+        user.refresh_from_db()
+        self.assertFalse(user.is_superuser)
+        self.assertFalse(user.is_staff)
+        self.assertEqual(user.email, "original@example.com")
+        self.assertTrue(user.check_password("original-password"))
+
+    def test_each_environment_variable_is_required(self):
+        for missing_name in self.command_environment:
+            with self.subTest(missing_name=missing_name):
+                environment = dict(self.command_environment)
+                del environment[missing_name]
+                with self.assertRaisesMessage(CommandError, missing_name):
+                    self.run_command(environment)
+
+    def test_password_is_not_written_to_command_output(self):
+        from io import StringIO
+
+        output = StringIO()
+        with patch.dict("os.environ", self.command_environment, clear=True):
+            call_command("bootstrap_production_admin", stdout=output)
+
+        self.assertNotIn(self.command_environment["DJANGO_SUPERUSER_PASSWORD"], output.getvalue())
 
 
 class AuthenticationFlowTests(TestCase):
