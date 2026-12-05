@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Student | HostelEase{% endblock %}
+{% block page_heading %}Delete Student{% endblock %}
+
+{% block content %}
+<style>
+    .student-delete-card {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: clamp(20px, 4vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .student-delete-card h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 22px;
+    }
+
+    .student-delete-card p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .student-delete-identity {
+        margin: 20px 0;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-soft);
+        color: var(--ink) !important;
+    }
+
+    .student-delete-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .student-delete-button {
+        min-height: 40px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--red);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .student-delete-button:hover {
+        filter: brightness(0.9);
+    }
+</style>
+
+<section class="page-intro">
+    <div>
+        <p class="page-kicker">STUDENT RECORDS</p>
+        <h2>Confirm student deletion</h2>
+        <p class="muted-copy">This action cannot be undone.</p>
+    </div>
+</section>
+
+<section class="student-delete-card" aria-label="Confirm student deletion">
+    <p>Are you sure you want to delete this student?</p>
+    <p class="student-delete-identity">
+        <strong>{{ student.name }}</strong>
+        <br>
+        Student ID: {{ student.student_id }}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="student-delete-actions">
+            <button class="student-delete-button" type="submit">Confirm Delete</button>
+            <a class="secondary-btn" href="{% url 'students:student_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -100,8 +100,6 @@ class FeeReminder(models.Model):
         return f"Reminder - {self.student.name}"
 
 
-
-
 # 8. Student Movement Database
 class StudentMovement(models.Model):
 
@@ -159,8 +157,6 @@ class StudentMovement(models.Model):
 
     def __str__(self):
         return f"{self.student.name} - {self.movement_date}"
-
-
 
 
 # 9. Guardian Alert Log

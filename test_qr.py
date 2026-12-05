@@ -1,9 +1,15 @@
-import qrcode
 
-student_id = "STU001"
+def main():
+    import qrcode
 
-qr = qrcode.make(student_id)
+    student_id = "STU001"
 
-qr.save("student_STU001.png")
+    qr = qrcode.make(student_id)
 
-print("Student QR Code generated successfully!")
+    qr.save("student_STU001.png")
+
+    print("Student QR Code generated successfully!")
+
+
+if __name__ == "__main__":
+    main()

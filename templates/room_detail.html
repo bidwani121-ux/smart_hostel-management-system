@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Room {{ room.room_number }} | HostelEase{% endblock %}
+{% block page_heading %}Room Details{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/rooms.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% include "rooms/_messages.html" %}
+
+    <section class="page-intro room-page-intro">
+        <div>
+            <p class="page-kicker">ROOM MANAGEMENT</p>
+            <h2>Room {{ room.room_number }}</h2>
+            <p class="muted-copy">{{ room.room_type }}</p>
+        </div>
+        <div class="room-page-actions" aria-label="Room actions">
+            <a class="secondary-btn" href="{% url 'edit_room' room.pk %}">Edit room</a>
+            <a class="secondary-btn" href="{% url 'delete_room' room.pk %}">Delete room</a>
+            {% if room.available_beds > 0 %}
+                <a class="btn-primary-soft" href="{% url 'allocate_student' %}?room={{ room.pk }}">Allocate student</a>
+            {% else %}
+                <button class="secondary-btn" type="button" disabled>No beds available</button>
+            {% endif %}
+            <a class="secondary-btn" href="{% url 'room_list' %}">Back to Rooms</a>
+        </div>
+    </section>
+
+    <section class="room-detail-card" aria-label="Room information">
+        <div class="room-detail-heading">
+            <div>
+                <h2>Room overview</h2>
+                <p>Current occupancy based on active allocations.</p>
+            </div>
+            <span class="room-detail-status {% if room.occupancy_status == 'Available' %}room-status--available{% elif room.occupancy_status == 'Occupied' %}room-status--occupied{% elif room.occupancy_status == 'Full' %}room-status--full{% elif room.occupancy_status == 'Over capacity' %}room-status--over-capacity{% else %}room-status--no-capacity{% endif %}">
+                {{ room.occupancy_status }}
+            </span>
+        </div>
+
+        <div class="room-detail-metrics">
+            <div class="room-detail-metric">
+                <span>Room Number</span>
+                <strong>{{ room.room_number }}</strong>
+            </div>
+            <div class="room-detail-metric">
+                <span>Room Type</span>
+                <strong>{{ room.room_type }}</strong>
+            </div>
+            <div class="room-detail-metric">
+                <span>Total Beds</span>
+                <strong>{{ room.total_beds }}</strong>
+            </div>
+            <div class="room-detail-metric">
+                <span>Occupied Beds</span>
+                <strong>{{ room.occupied_beds }}</strong>
+            </div>
+            <div class="room-detail-metric">
+                <span>Available Beds</span>
+                <strong>{{ room.available_beds }}</strong>
+            </div>
+            <div class="room-detail-metric">
+                <span>Occupancy</span>
+                <strong>{{ room.occupancy_percentage }}%</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="allocation-section" aria-labelledby="allocation-heading">
+        <h3 id="allocation-heading">Currently allocated students</h3>
+        {% if allocations %}
+            <div class="allocation-table-wrap" role="region" aria-label="Active allocations" tabindex="0">
+                <table class="allocation-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Student name</th>
+                            <th scope="col">Student ID</th>
+                            <th scope="col">Bed number</th>
+                            <th scope="col">Allocation date</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in allocations %}
+                            <tr>
+                                <td>{{ allocation.student.name }}</td>
+                                <td>{{ allocation.student.student_id }}</td>
+                                <td>{{ allocation.bed_number }}</td>
+                                <td>{{ allocation.allocation_date|date:"M j, Y" }}</td>
+                                <td>
+                                    <form method="post"
+                                          action="{% url 'vacate_student' allocation.pk %}"
+                                          onsubmit="return confirm('Vacate this student from the room?');">
+                                        {% csrf_token %}
+                                        <button class="room-action-button room-action-button--danger" type="submit">Vacate</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="allocation-empty-state" role="status">
+                No students are currently allocated to this room.
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="allocation-section" aria-labelledby="history-heading">
+        <h3 id="history-heading">Allocation History</h3>
+        {% if allocation_history %}
+            <div class="allocation-table-wrap" role="region" aria-label="Allocation history" tabindex="0">
+                <table class="allocation-table allocation-table--history">
+                    <thead>
+                        <tr>
+                            <th scope="col">Student name</th>
+                            <th scope="col">Room number</th>
+                            <th scope="col">Bed number</th>
+                            <th scope="col">Allocation date</th>
+                            <th scope="col">Vacate date</th>
+                            <th scope="col">Allocation status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in allocation_history %}
+                            <tr>
+                                <td>{{ allocation.student.name }}</td>
+                                <td>{{ allocation.room.room_number }}</td>
+                                <td>{{ allocation.bed_number }}</td>
+                                <td>{{ allocation.allocation_date|date:"M j, Y" }}</td>
+                                <td>{{ allocation.vacate_date|date:"M j, Y"|default:"Not recorded" }}</td>
+                                <td>{{ allocation.status }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="allocation-empty-state" role="status">
+                No previous allocations for this room.
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

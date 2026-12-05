@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Management | HostelEase{% endblock %}
+{% block page_heading %}Fee Management{% endblock %}
+
+{% block content %}
+<style>
+    .fee-page-messages {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .fee-page-message {
+        margin: 0;
+        padding: 12px 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--green-pale);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .fee-page-message--error {
+        border-color: var(--red-pale);
+        background: var(--red-pale);
+        color: var(--red);
+    }
+
+    .fee-list-intro {
+        align-items: flex-start;
+    }
+
+    .fee-header-actions {
+        display: grid;
+        justify-items: end;
+        gap: 6px;
+    }
+
+    .fee-add-button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .fee-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .fee-summary-card {
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .fee-summary-card--received {
+        border-color: var(--blue-pale);
+        background: var(--blue-pale);
+    }
+
+    .fee-summary-label {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 1.5;
+    }
+
+    .fee-summary-value {
+        display: block;
+        margin-top: 9px;
+        color: var(--ink);
+        font-size: clamp(20px, 2.4vw, 26px);
+        font-weight: 760;
+        letter-spacing: -0.5px;
+        overflow-wrap: anywhere;
+    }
+
+    .fee-summary-card--received .fee-summary-label,
+    .fee-summary-card--received .fee-summary-value {
+        color: var(--blue-dark);
+    }
+
+    .fee-search-panel {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(170px, 0.55fr) auto;
+        align-items: end;
+        gap: 14px;
+        margin-bottom: 22px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .fee-search-field {
+        display: grid;
+        min-width: 0;
+        gap: 7px;
+    }
+
+    .fee-search-field label {
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .fee-search-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface-soft);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+    }
+
+    .fee-search-control:focus {
+        border-color: var(--blue);
+        outline: 3px solid var(--blue-pale);
+    }
+
+    .fee-search-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .fee-search-button {
+        min-height: 40px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--blue);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .fee-search-button:hover {
+        background: var(--blue-dark);
+    }
+
+    .fee-clear-link {
+        color: var(--blue-dark);
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .fee-clear-link:hover {
+        text-decoration: underline;
+    }
+
+    .fee-table-shell {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .fee-table {
+        width: 100%;
+        min-width: 880px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .fee-table th,
+    .fee-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11px;
+        vertical-align: middle;
+    }
+
+    .fee-table th {
+        background: var(--blue-pale);
+        color: var(--blue-dark);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .fee-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .fee-table tbody tr:hover {
+        background: var(--surface-soft);
+    }
+
+    .fee-student-link {
+        color: var(--blue-dark);
+        font-weight: 700;
+    }
+
+    .fee-student-link:hover {
+        text-decoration: underline;
+    }
+
+    .fee-amount {
+        color: var(--ink);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-detail-link {
+        color: var(--blue-dark);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-detail-link:hover {
+        text-decoration: underline;
+    }
+
+    .fee-edit-link {
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-edit-link:hover {
+        text-decoration: underline;
+    }
+
+    .fee-delete-link {
+        color: var(--red);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fee-delete-link:hover {
+        text-decoration: underline;
+    }
+
+    .fee-status {
+        display: inline-flex;
+        min-height: 25px;
+        align-items: center;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 720;
+        white-space: nowrap;
+    }
+
+    .fee-status--paid {
+        background: var(--green-pale);
+        color: var(--green);
+    }
+
+    .fee-status--pending {
+        background: var(--yellow-pale);
+        color: var(--yellow);
+    }
+
+    .fee-status--overdue {
+        background: var(--red-pale);
+        color: var(--red);
+    }
+
+    .fee-empty-state {
+        padding: 34px 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        color: var(--muted);
+        text-align: center;
+    }
+
+    .fee-empty-state h3 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 16px;
+    }
+
+    .fee-empty-state p {
+        margin: 7px 0 0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 760px) {
+        .fee-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .fee-search-panel {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .fee-search-actions {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .fee-list-intro {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .fee-header-actions {
+            justify-items: start;
+        }
+
+        .fee-search-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .fee-summary-card {
+            padding: 15px;
+        }
+
+        .fee-search-actions {
+            grid-column: auto;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .fee-summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+{% if messages %}
+    <div class="fee-page-messages" aria-live="polite">
+        {% for message in messages %}
+            <p class="fee-page-message{% if 'error' in message.tags %} fee-page-message--error{% endif %}"
+               role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<section class="page-intro fee-list-intro">
+    <div>
+        <p class="page-kicker">FINANCE</p>
+        <h2>Fee payments</h2>
+        <p class="muted-copy">Review student payments, due dates, and current status.</p>
+    </div>
+    <div class="fee-header-actions">
+        <a class="btn-primary-soft fee-add-button" href="{% url 'fees:add_fee_payment' %}">
+            Add Fee Payment
+        </a>
+    </div>
+</section>
+
+<section class="fee-summary-grid" aria-label="Payment summary">
+    <article class="fee-summary-card">
+        <span class="fee-summary-label">Total payment records</span>
+        <strong class="fee-summary-value">{{ payment_summary.total_records }}</strong>
+    </article>
+    <article class="fee-summary-card fee-summary-card--received">
+        <span class="fee-summary-label">Amount received</span>
+        <strong class="fee-summary-value">{{ payment_summary.total_received|floatformat:2 }}</strong>
+    </article>
+    <article class="fee-summary-card">
+        <span class="fee-summary-label">Successful payments</span>
+        <strong class="fee-summary-value">{{ payment_summary.successful_count }}</strong>
+    </article>
+    <article class="fee-summary-card">
+        <span class="fee-summary-label">Pending payments (including overdue)</span>
+        <strong class="fee-summary-value">{{ payment_summary.pending_count }}</strong>
+    </article>
+    <article class="fee-summary-card">
+        <span class="fee-summary-label">Pending amount (including overdue)</span>
+        <strong class="fee-summary-value">{{ payment_summary.pending_amount|floatformat:2 }}</strong>
+    </article>
+    <article class="fee-summary-card">
+        <span class="fee-summary-label">Overdue payments</span>
+        <strong class="fee-summary-value">{{ payment_summary.overdue_count }}</strong>
+    </article>
+    <article class="fee-summary-card">
+        <span class="fee-summary-label">Overdue amount</span>
+        <strong class="fee-summary-value">{{ payment_summary.overdue_amount|floatformat:2 }}</strong>
+    </article>
+</section>
+
+<form class="fee-search-panel" method="get" role="search" aria-label="Filter fee payments">
+    <div class="fee-search-field">
+        <label for="fee-search">Search payments</label>
+        <input class="fee-search-control"
+               id="fee-search"
+               type="search"
+               name="q"
+               value="{{ query }}"
+               placeholder="Student name, ID, email, phone, or transaction ID">
+    </div>
+    <div class="fee-search-field">
+        <label for="fee-status">Payment status</label>
+        <select class="fee-search-control" id="fee-status" name="status">
+            <option value="">All statuses</option>
+            {% for status in status_choices %}
+                <option value="{{ status }}"{% if status == status_filter %} selected{% endif %}>
+                    {{ status }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="fee-search-actions">
+        <button class="fee-search-button" type="submit">Apply filters</button>
+        <a class="fee-clear-link" href="{% url 'fees:fee_list' %}">Clear</a>
+    </div>
+</form>
+
+{% if fee_payments %}
+    <section aria-label="Fee payment records">
+        <div class="fee-table-shell">
+            <table class="fee-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Payment date</th>
+                        <th scope="col">Payment method</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee_payment in fee_payments %}
+                        <tr>
+                            <td>
+                                <a class="fee-student-link"
+                                   href="{% url 'students:student_detail' fee_payment.student.pk %}">
+                                    {{ fee_payment.student.name }}
+                                </a>
+                            </td>
+                            <td class="fee-amount">{{ fee_payment.amount|floatformat:2 }}</td>
+                            <td>{{ fee_payment.due_date|date:"M j, Y" }}</td>
+                            <td>{{ fee_payment.payment_date|date:"M j, Y"|default:"—" }}</td>
+                            <td>{{ fee_payment.payment_method|default:"—" }}</td>
+                            <td>
+                                <span class="fee-status{% if fee_payment.effective_status|lower == 'paid' %} fee-status--paid{% elif fee_payment.effective_status|lower == 'pending' %} fee-status--pending{% elif fee_payment.effective_status|lower == 'overdue' %} fee-status--overdue{% endif %}">
+                                    {{ fee_payment.effective_status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a class="fee-detail-link"
+                                   href="{% url 'fees:fee_detail' fee_payment.pk %}">
+                                    View Details
+                                </a>
+                                <span aria-hidden="true"> · </span>
+                                <a class="fee-edit-link"
+                                   href="{% url 'fees:fee_edit' fee_payment.pk %}">
+                                    Edit
+                                </a>
+                                <span aria-hidden="true"> · </span>
+                                <a class="fee-delete-link"
+                                   href="{% url 'fees:fee_delete' fee_payment.pk %}">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% else %}
+    <section class="fee-empty-state" aria-live="polite">
+        {% if query or status_filter %}
+            <h3>No matching fee payments</h3>
+            <p>Try changing the search text or status filter.</p>
+        {% else %}
+            <h3>No fee payments yet</h3>
+            <p>Fee payment records will appear here when they are available.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}
