@@ -1,13 +1,13 @@
- student-backend
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 *.sqlite3
-venv/
+*.db
 .env
-﻿.venv/
-__pycache__/
-*.py[cod]
-db.sqlite3
-.env
+.env.*
+!.env.example
 .vscode/
-main
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

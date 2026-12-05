@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Payment Details | HostelEase{% endblock %}
+{% block page_heading %}Fee Payment Details{% endblock %}
+
+{% block content %}
+<style>
+    .fee-detail-layout {
+        display: grid;
+        gap: 20px;
+    }
+
+    .fee-detail-card,
+    .fee-history-card {
+        min-width: 0;
+        padding: clamp(18px, 3vw, 28px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    .fee-detail-heading,
+    .fee-history-heading {
+        margin-bottom: 20px;
+    }
+
+    .fee-detail-heading h2,
+    .fee-history-heading h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 19px;
+    }
+
+    .fee-detail-heading p,
+    .fee-history-heading p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .fee-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0;
+    }
+
+    .fee-detail-field {
+        min-width: 0;
+        padding: 13px 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-soft);
+    }
+
+    .fee-detail-field dt {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .fee-detail-field dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .fee-detail-status {
+        display: inline-flex;
+        min-height: 25px;
+        align-items: center;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 720;
+    }
+
+    .fee-detail-status--paid {
+        background: var(--green-pale);
+        color: var(--green);
+    }
+
+    .fee-detail-status--pending {
+        background: var(--yellow-pale);
+        color: var(--yellow);
+    }
+
+    .fee-detail-status--overdue {
+        background: var(--red-pale);
+        color: var(--red);
+    }
+
+    .fee-total-paid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 15px 17px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--blue-pale);
+    }
+
+    .fee-total-paid span {
+        color: var(--blue-dark);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .fee-total-paid strong {
+        color: var(--blue-dark);
+        font-size: 18px;
+        white-space: nowrap;
+    }
+
+    .fee-history-table-shell {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+    }
+
+    .fee-history-table {
+        width: 100%;
+        min-width: 570px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .fee-history-table th,
+    .fee-history-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11px;
+        vertical-align: middle;
+    }
+
+    .fee-history-table th {
+        background: var(--blue-pale);
+        color: var(--blue-dark);
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .fee-history-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .fee-history-empty {
+        padding: 24px 16px;
+        border: 1px dashed var(--line);
+        border-radius: 11px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    .fee-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .fee-delete-button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 15px;
+        border: 1px solid var(--red-pale);
+        border-radius: 9px;
+        background: var(--red-pale);
+        color: var(--red);
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .fee-delete-button:hover {
+        filter: brightness(0.97);
+    }
+
+    @media (max-width: 600px) {
+        .fee-detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="page-intro">
+    <div>
+        <p class="page-kicker">FINANCE</p>
+        <h2>Payment details</h2>
+        <p class="muted-copy">Payment record and other payments for this student.</p>
+    </div>
+</section>
+
+<div class="fee-detail-layout">
+    <section class="fee-detail-card" aria-label="Payment details">
+        <div class="fee-detail-heading">
+            <h2>{{ fee_payment.student.name }}</h2>
+            <p>Student ID: {{ fee_payment.student.student_id }}</p>
+        </div>
+
+        <dl class="fee-detail-grid">
+            <div class="fee-detail-field">
+                <dt>Student name</dt>
+                <dd>{{ fee_payment.student.name }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Student ID</dt>
+                <dd>{{ fee_payment.student.student_id }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Amount</dt>
+                <dd>{{ fee_payment.amount|floatformat:2 }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Due date</dt>
+                <dd>{{ fee_payment.due_date|date:"M j, Y" }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Payment date</dt>
+                <dd>{{ fee_payment.payment_date|date:"M j, Y"|default:"Not recorded" }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Payment method</dt>
+                <dd>{{ fee_payment.payment_method|default:"Not recorded" }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Effective payment status</dt>
+                <dd>
+                    <span class="fee-detail-status{% if fee_payment.effective_status|lower == 'paid' %} fee-detail-status--paid{% elif fee_payment.effective_status|lower == 'pending' %} fee-detail-status--pending{% elif fee_payment.effective_status|lower == 'overdue' %} fee-detail-status--overdue{% endif %}">
+                        {{ fee_payment.effective_status }}
+                    </span>
+                </dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Stored payment status</dt>
+                <dd>{{ fee_payment.status }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Transaction ID / reference</dt>
+                <dd>{{ fee_payment.transaction_id|default:"Not provided" }}</dd>
+            </div>
+            <div class="fee-detail-field">
+                <dt>Record created</dt>
+                <dd>{{ fee_payment.created_at|date:"M j, Y, g:i a" }}</dd>
+            </div>
+        </dl>
+
+        <div class="fee-total-paid" aria-label="Total amount paid">
+            <span>Total paid (records marked Paid)</span>
+            <strong>{{ total_paid|floatformat:2 }}</strong>
+        </div>
+    </section>
+
+    <section class="fee-history-card" aria-label="Student payment history">
+        <div class="fee-history-heading">
+            <h2>Other payments for {{ fee_payment.student.name }}</h2>
+            <p>Previous and additional fee payment records for this student.</p>
+        </div>
+
+        {% if payment_history %}
+            <div class="fee-history-table-shell">
+                <table class="fee-history-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Payment date</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Payment method</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for history_payment in payment_history %}
+                            <tr>
+                                <td>{{ history_payment.payment_date|date:"M j, Y"|default:"Not recorded" }}</td>
+                                <td>{{ history_payment.amount|floatformat:2 }}</td>
+                                <td>{{ history_payment.payment_method|default:"—" }}</td>
+                                <td>
+                                    <span class="fee-detail-status{% if history_payment.effective_status|lower == 'paid' %} fee-detail-status--paid{% elif history_payment.effective_status|lower == 'pending' %} fee-detail-status--pending{% elif history_payment.effective_status|lower == 'overdue' %} fee-detail-status--overdue{% endif %}">
+                                        {{ history_payment.effective_status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="fee-history-empty" role="status">
+                No additional payment history is available for this student.
+            </div>
+        {% endif %}
+    </section>
+
+    <div class="fee-detail-actions">
+        <a class="btn-primary-soft"
+           href="{% url 'fees:fee_edit' fee_payment.pk %}">
+            Edit Payment
+        </a>
+        <a class="fee-delete-button"
+           href="{% url 'fees:fee_delete' fee_payment.pk %}">
+            Delete Payment
+        </a>
+        <a class="secondary-btn" href="{% url 'fees:fee_list' %}">Back to Fees</a>
+    </div>
+</div>
+{% endblock %}

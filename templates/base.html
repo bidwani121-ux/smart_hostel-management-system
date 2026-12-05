@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -9,6 +10,7 @@
     <title>{% block title %}Smart Hostel{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
@@ -20,61 +22,104 @@
             </a>
 
             <p class="sidebar-label">Workspace</p>
+
             <nav class="side-nav">
-                <a class="nav-link" href="{% url 'dashboard' %}">
+                <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}"
+                   href="{% url 'dashboard' %}"
+                   {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">⌂</span>Dashboard
                 </a>
-                <a class="nav-link" href="/students/">
+
+                <a class="nav-link{% if request.resolver_match.namespace == 'students' %} active{% endif %}"
+                   href="{% url 'students:student_list' %}"
+                   {% if request.resolver_match.namespace == 'students' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">♙</span>Students
                 </a>
-                <a class="nav-link" href="/rooms/">
+
+                <a class="nav-link{% if request.resolver_match.url_name == 'room_list' or request.resolver_match.url_name == 'room_detail' or request.resolver_match.url_name == 'add_room' or request.resolver_match.url_name == 'edit_room' or request.resolver_match.url_name == 'delete_room' or request.resolver_match.url_name == 'allocate_student' or request.resolver_match.url_name == 'vacate_student' %} active{% endif %}"
+                   href="{% url 'room_list' %}"
+                   {% if request.resolver_match.url_name == 'room_list' or request.resolver_match.url_name == 'room_detail' or request.resolver_match.url_name == 'add_room' or request.resolver_match.url_name == 'edit_room' or request.resolver_match.url_name == 'delete_room' or request.resolver_match.url_name == 'allocate_student' or request.resolver_match.url_name == 'vacate_student' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">▦</span>Rooms
                 </a>
-                <a class="nav-link" href="/fees/">
+
+                <a class="nav-link{% if request.resolver_match.namespace == 'fees' %} active{% endif %}"
+                   href="{% url 'fees:fee_list' %}"
+                   {% if request.resolver_match.namespace == 'fees' %}aria-current="page"{% endif %}>
                     <span class="nav-icon" aria-hidden="true">◇</span>Fees
+                </a>
+
+                <a class="nav-link{% if request.resolver_match.url_name == 'scan_page' or request.resolver_match.url_name == 'scan_student_qr' %} active{% endif %}"
+                   href="{% url 'scan_page' %}"
+                   {% if request.resolver_match.url_name == 'scan_page' or request.resolver_match.url_name == 'scan_student_qr' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon" aria-hidden="true">⌖</span>Movement Scan
                 </a>
             </nav>
 
             <div class="sidebar-footer">
                 <div class="admin-avatar" aria-hidden="true">A</div>
+
                 <div class="admin-info">
-                    <strong>{% if user.is_authenticated %}{{ user.username }}{% else %}Administrator{% endif %}</strong>
+                    <strong>
+                        {% if user.is_authenticated %}
+                            {{ user.username }}
+                        {% else %}
+                            Administrator
+                        {% endif %}
+                    </strong>
                     <span>Hostel manager</span>
                 </div>
+
                 {% if user.is_authenticated %}
-                <form action="{% url 'logout' %}" method="post" style="margin: 0;">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-link" aria-label="Log out" title="Log out" style="background: none; border: none; cursor: pointer; font-size: 16px;">↗</button>
-                </form>
+                    <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-link"
+                                aria-label="Log out" title="Log out"
+                                style="background: none; border: none; cursor: pointer; font-size: 16px;">
+                            ↗
+                        </button>
+                    </form>
                 {% else %}
-                <a class="logout-link" href="{% url 'login' %}" aria-label="Log in" title="Log in">↗</a>
+                    <a class="logout-link" href="{% url 'login' %}"
+                       aria-label="Log in" title="Log in">↗</a>
                 {% endif %}
             </div>
         </aside>
 
         <div class="workspace">
             <header class="topbar">
-                <button class="icon-button mobile-menu-button" type="button" id="sidebarToggle"
-                        aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                <button class="icon-button mobile-menu-button" type="button"
+                        id="sidebarToggle"
+                        aria-label="Toggle navigation"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
                     <span aria-hidden="true">☰</span>
                 </button>
+
                 <div class="topbar-context">
                     <span class="eyebrow">SMART HOSTEL MANAGEMENT</span>
                     <h1>{% block page_heading %}Dashboard{% endblock %}</h1>
                 </div>
+
                 <div class="topbar-actions">
                     <span class="today-label">{% now "D, d M Y" %}</span>
-                    <button class="icon-button theme-toggle" type="button" id="themeToggle"
-                            aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
+
+                    <button class="icon-button theme-toggle" type="button"
+                            id="themeToggle"
+                            aria-label="Toggle dark mode"
+                            aria-pressed="false"
+                            title="Toggle dark mode">
                         <span aria-hidden="true">◐</span>
                     </button>
                 </div>
             </header>
+
             <main class="page-content">
                 {% block content %}{% endblock %}
             </main>
         </div>
     </div>
+
     <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,12 +1,14 @@
-
-from django.shortcuts import render
-from django.shortcuts import get_object_or_404
 from django.http import JsonResponse
-from django.views.decorators.http import require_POST
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils import timezone
+from django.shortcuts import render
+from django.views.decorators.http import require_POST
 
 from .models import Student, StudentMovement
+
+
+def home(request):
+    return render(request, 'home.html')
 
 
 @staff_member_required

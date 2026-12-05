@@ -1,6 +1,16 @@
 from django.contrib import admin
 
-from .models import Student, Room, RoomAllocation, Attendance, Complaint, FeePayment, FeeReminder, StudentMovement, GuardianAlertLog
+from .models import (
+    Student,
+    Room,
+    RoomAllocation,
+    Attendance,
+    Complaint,
+    FeePayment,
+    FeeReminder,
+    StudentMovement,
+    GuardianAlertLog,
+)
 
 
 # Room Admin with Bed Availability

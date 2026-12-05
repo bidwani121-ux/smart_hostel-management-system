@@ -73,4 +73,3 @@ class Command(BaseCommand):
                 "\nCheck completed. No messages were sent."
             )
         )
-
